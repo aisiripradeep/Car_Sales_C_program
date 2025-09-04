@@ -1,0 +1,245 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// Define constants for the maximum number of car models and customers
+#define MAX_MODELS 10
+#define MAX_CUSTOMERS 1000000
+
+// Define struct for car information
+struct Car {
+    char model[30];
+    float price;
+    int remaining;
+};
+struct Car cars[MAX_MODELS] = {
+    
+    {"Audi_Q8", 45000.0, 50},
+    {"Honda_CRV", 37000.0, 45},
+    {"DS3", 54000.0, 44},
+    {"Ford_Mustang", 31000.0, 39},
+    {"Dacia_Spring", 76000.0, 37},
+    {"BMW_M3_Touring", 5000.0, 28},
+    {"Mercedes_Benz", 70000.0, 22},
+    {"Kia_ev9", 55000.0, 19},
+    {"Tesla_Model_3", 71000.0, 13},
+    {"Ferrari_Purosangue", 100000.0, 7}
+};
+
+// Define struct for customer information
+struct Customer {
+    char name[201];
+    int age;
+    char model[30];
+    int num_cars;
+    float discount;
+};
+
+// Declare arrays for car information, sales data, and customer data
+
+int remaining_cars[MAX_MODELS];
+struct Customer customers[MAX_CUSTOMERS];
+float sales_data[MAX_MODELS];
+
+// Declare functions for each menu option
+void view_cars_stock();
+void buy_cars();
+void view_sales_data();
+void read_sales_data();
+void write_sales_data();
+
+// Main function to display menu and execute selected option
+
+// Function to display cars stock
+void view_cars_stock() {
+    // Sort cars by Available cars in descending order
+    for (int i = 0; i < MAX_MODELS; i++) {
+        if (cars[i].price != 0) {
+            remaining_cars[i] = cars[i].remaining;
+        }
+    }
+    for (int i = 0; i < MAX_MODELS; i++) {
+        for (int j = i + 1; j < MAX_MODELS; j++) {
+            if (remaining_cars[i] < remaining_cars[j]) {
+                int temp = remaining_cars[i];
+                remaining_cars[i] = remaining_cars[j];
+                remaining_cars[j] = temp;
+
+                struct Car temp_car = cars[i];
+                cars[i] = cars[j];
+                cars[j] = temp_car;
+            }
+        }
+    }
+
+    // Display list of car models and their Available carss
+    printf("\nCar Models\tAvailable cars\n");
+    for (int i = 0; i < MAX_MODELS; i++) {
+        if (cars[i].price != 0) {
+            printf("%s\t\t%d\t\t%f\n", cars[i].model, cars[i].remaining,cars[i].price);
+        }
+    }
+}
+
+// Function to buy cars
+void buy_cars() {
+    // Prompt user to enter customer name, age, car model, and number of cars to buy
+    char name[201];
+    int age;
+    char model[30];
+    int num_cars;
+    float discount = 0.0;
+    printf("\nPlease enter your first name: ");
+    scanf("%s", name);
+    
+        printf("Please enter your age if you are 18 or above: ");
+        scanf("%d", &age);
+   
+    // Prompt user to enter car model
+    int index = -1;
+    do {
+        printf("PLease type the full model name: ");
+        scanf("%s", model);
+        for (int i = 0; i < MAX_MODELS; i++) {
+            if (strcmp(model, cars[i].model) == 0) {
+                index = i;
+                break;
+            }
+        }
+        if (index == -1) {
+            printf("Invalid car model. Please try again.\n");
+        }
+    } while (index == -1);
+
+    // Prompt user to enter number of cars to buy
+    do {
+        // Ask the user age and give a discount if they purchase more than 5 cars 
+        printf("Enter number of cars to buy (1-%d).\n You will get a discount if you will purchase more than 5 cars\n: ", cars[index].remaining);
+        scanf("%d", &num_cars);
+        // If the number of cars that the user enter is more than the remaning cars then it shows an error message  
+        if (num_cars < 1 || num_cars > cars[index].remaining) {
+            printf("Invalid number of cars. Please try again.\n");
+        }
+    } while (num_cars < 1 || num_cars > cars[index].remaining);
+
+    // 
+    if (num_cars >= 5) {
+        do {
+            printf("Discount of 10%% is applied to the purchase of %d or more cars.\n", 5);
+            printf("Enter discount value (0-10%%): ");
+            scanf("%f", &discount);
+            if (discount < 0 || discount > 10) {
+                printf("Invalid discount value. Please try again.\n");
+            }
+        } while (discount < 0 || discount > 10);
+    }
+
+    // Record sales data and update car and customer arrays
+    float total_price = cars[index].price * num_cars * (1 - discount / 100);
+    strcpy(customers[MAX_CUSTOMERS - 1].name, name);
+    customers[MAX_CUSTOMERS - 1].age = age;
+    strcpy(customers[MAX_CUSTOMERS - 1].model, model);
+    customers[MAX_CUSTOMERS - 1].num_cars = num_cars;
+    customers[MAX_CUSTOMERS - 1].discount = discount;
+    cars[index].remaining -= num_cars;
+    sales_data[index] += total_price;
+
+    printf("\nPurchase successful!\n");
+    printf("Total price: $%.2f\n", total_price);
+}
+
+
+// A function is being created to view the sales data
+void view_sales_data() {
+// To sort the sales data and the amount in desending order as per the total sales made.
+// using a for loop to show the sales data. 
+for (int i = 0; i < MAX_MODELS; i++) {
+if (cars[i].price != 0) {
+    // weekly increment of sales data of 5%
+sales_data[i] += sales_data[i] * 0.05; 
+
+}
+}
+for (int i = 0; i < MAX_MODELS; i++) {
+for (int j = i + 1; j < MAX_MODELS; j++) {
+if (sales_data[i] < sales_data[j]) {
+float temp = sales_data[i];
+sales_data[i] = sales_data[j];
+sales_data[j] = temp;
+            struct Car temp_car = cars[i];
+            cars[i] = cars[j];
+            cars[j] = temp_car;
+        }
+    }
+}
+
+// Display sales data for each car model
+printf("\nCar Models\tTotal Sales\n");
+for (int i = 0; i < MAX_MODELS; i++) {
+    if (cars[i].price != 0) {
+printf("%s\t\t$%.2f\n", cars[i].model, sales_data[i]);
+}
+}
+}
+// Write sales data to file
+void write_sales_data() {
+FILE *fp;
+fp = fopen("sales_data.txt", "w");
+for (int i = 0; i < MAX_MODELS; i++) {
+fprintf(fp, "%.2f\n", sales_data[i]);
+}
+fclose(fp);
+}
+
+// Read sales data from file
+void read_sales_data() {
+FILE *fp;
+fp = fopen("sales_data.txt", "r");
+if (fp == NULL) {
+return;
+}
+for (int i = 0; i < MAX_MODELS; i++) {
+fscanf(fp, "%f", &sales_data[i]);
+}
+fclose(fp);
+}
+
+int main() {
+    int option;
+    read_sales_data();
+        printf("Hello!\n");
+        printf("Welcome to the drivably cars marketing showroom \n");
+        printf("Here is the catalogue, please select one of the following options:\n");
+    do {
+        // Display menu options
+        
+        printf("\n\n1. View Cars Stock\n");
+        printf("2. Buy Cars\n");
+        printf("3. View Sales Data\n");
+        printf("4. Exit Program\n");
+        printf("Select an option: ");
+        scanf("%d", &option);
+
+        switch (option) {
+            case 1:
+                view_cars_stock();
+                break;
+            case 2:
+                buy_cars();
+                break;
+            case 3:
+                view_sales_data();
+                break;
+            case 4:
+                printf("\nThank you for visiting drivably cars marketing showroom!\n\nSee you soon!!\n\nBYE BYE!!!");
+                break;
+            default:
+                printf("\nPlease enter a valid option and try again.\n");
+                break;
+        }
+    } while (option != 4);
+
+    write_sales_data();
+
+    return 0;
+}
